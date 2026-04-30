@@ -1,4 +1,5 @@
 # What's for Dinner?
+<img width="2474" height="1034" alt="Screenshot 2026-04-30 at 20 23 26" src="https://github.com/user-attachments/assets/3ddf2be3-074c-4593-a95a-698b91cb9d5f" />
 
 Search recipes by the ingredients you already have. Results prioritise dishes needing the fewest extra ingredients, so you spend less time shopping and more time cooking.
 
@@ -27,3 +28,4 @@ yarn vitest run      # frontend
 ## Future
 
 Recipe shopping links currently point to external retailers. A natural next step is affiliate links, turning each "buy missing ingredients" click into revenue.
+
