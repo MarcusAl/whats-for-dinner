@@ -1,22 +1,6 @@
 import { renderHook, act, waitFor } from "@testing-library/react"
 import { useRecipeSearch } from "../../app/frontend/hooks/useRecipeSearch"
-
-const MOCK_RECIPE = {
-  id: 1,
-  title: "Test Recipe",
-  cook_time: 30,
-  prep_time: 15,
-  ingredients: "chicken, garlic",
-  ratings: 4,
-  cuisine: "",
-  category: "Chicken",
-  author: "Chef",
-  image_url: "https://example.com/img.jpg",
-  match_score: 3,
-  matched_terms: ["chicken"],
-} as const
-
-const EMPTY_META = { page: 1, pages: 0, count: 0 } as const
+import { RECIPE_FIXTURE, EMPTY_META } from "../fixtures/recipes"
 
 describe("useRecipeSearch", () => {
   beforeEach(() => {
@@ -52,7 +36,7 @@ describe("useRecipeSearch", () => {
     vi.spyOn(global, "fetch").mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({
-        data: [MOCK_RECIPE],
+        data: [RECIPE_FIXTURE],
         meta: { page: 1, pages: 1, count: 1 },
       }),
     } as Response)
@@ -65,7 +49,7 @@ describe("useRecipeSearch", () => {
 
     await waitFor(() => {
       expect(result.current.recipes).toHaveLength(1)
-      expect(result.current.recipes[0].title).toBe("Test Recipe")
+      expect(result.current.recipes[0].title).toBe("Garlic Chicken Pasta")
       expect(result.current.loading).toBe(false)
     })
   })
