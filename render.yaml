@@ -12,9 +12,8 @@ services:
     buildCommand: |
       bundle install &&
       yarn install &&
-      bundle exec rake assets:precompile &&
-      bundle exec rake db:migrate &&
-      bundle exec rake db:seed
+      bundle exec rake assets:precompile
+    preDeployCommand: bundle exec rake db:migrate && bundle exec rake db:seed
     startCommand: bundle exec puma -C config/puma.rb
     envVars:
       - key: DATABASE_URL
