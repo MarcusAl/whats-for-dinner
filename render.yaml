@@ -1,0 +1,30 @@
+databases:
+  - name: whats-for-dinner-db
+    plan: free
+    databaseName: whats_for_dinner_production
+    user: whats_for_dinner
+
+services:
+  - type: web
+    plan: free
+    name: whats-for-dinner
+    runtime: ruby
+    buildCommand: |
+      bundle install &&
+      yarn install &&
+      bundle exec rake assets:precompile &&
+      bundle exec rake db:migrate
+    startCommand: bundle exec puma -C config/puma.rb
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: whats-for-dinner-db
+          property: connectionString
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: RUBY_VERSION
+        value: 3.4.8
+      - key: NODE_VERSION
+        value: 20.19.3
