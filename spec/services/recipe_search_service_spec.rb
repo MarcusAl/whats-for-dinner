@@ -83,7 +83,20 @@ RSpec.describe RecipeSearchService do
       end
     end
 
-    context "sorting" do
+    context "sort priority" do
+      it "prioritizes recipes needing fewest extra ingredients" do
+        create(:recipe, title: "Almost There", ingredients: "chicken, rice")
+        create(:recipe, title: "Big Shop", ingredients: "chicken, pasta, cream, garlic, wine")
+        expect(recipe_titles(search(q: "chicken")).first).to eq("Almost There")
+      end
+
+      it "breaks missing_count ties with user-selected sort" do
+        create(:recipe, title: "Low Rated", ingredients: "salt, pepper", ratings: 2)
+        create(:recipe, title: "High Rated", ingredients: "salt, butter", ratings: 5)
+        titles = recipe_titles(search(q: "salt", sort: "ratings", order: "desc"))
+        expect(titles).to eq([ "High Rated", "Low Rated" ])
+      end
+
       it "sorts by ratings descending with NULLS LAST" do
         create(:recipe, title: "Good", ingredients: "salt", ratings: 4)
         create(:recipe, title: "Best", ingredients: "salt", ratings: 5)
@@ -96,6 +109,14 @@ RSpec.describe RecipeSearchService do
         create(:recipe, title: "Fast", ingredients: "salt", cook_time: 10)
         create(:recipe, title: "Unknown", ingredients: "salt", cook_time: nil)
         expect(recipe_titles(search(q: "salt", sort: "cook_time", order: "asc"))).to eq([ "Fast", "Slow", "Unknown" ])
+      end
+
+      it "produces deterministic results for tied records" do
+        create(:recipe, title: "A Recipe", ingredients: "salt", ratings: 5)
+        create(:recipe, title: "B Recipe", ingredients: "salt", ratings: 5)
+        result1 = recipe_titles(search(q: "salt", sort: "ratings", order: "desc"))
+        result2 = recipe_titles(search(q: "salt", sort: "ratings", order: "desc"))
+        expect(result1).to eq(result2)
       end
     end
   end
