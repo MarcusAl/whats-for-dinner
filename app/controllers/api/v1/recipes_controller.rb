@@ -1,0 +1,53 @@
+module Api
+  module V1
+    class RecipesController < ApplicationController
+      def index
+        service = RecipeSearchService.new(search_params)
+        result = service.call
+
+        pagy, recipes = pagy_array(
+          result[:recipes].to_a,
+          items: 20,
+          page: params[:page] || 1
+        )
+
+        render json: {
+          data: recipes.map { |r| serialize_recipe(r, result[:terms]) },
+          meta: {
+            page: pagy.page,
+            pages: pagy.pages,
+            count: pagy.count
+          }
+        }
+      end
+
+      private
+
+      def search_params
+        params.permit(:q, :max_cook_time, :max_prep_time, :min_match, :sort, :order, :page)
+              .to_h
+              .symbolize_keys
+      end
+
+      def serialize_recipe(recipe, terms)
+        ingredient_text = recipe.ingredients.to_s.downcase
+        matched = terms.select { |term| ingredient_text.include?(term.downcase) }
+
+        {
+          id: recipe.id,
+          title: recipe.title,
+          cook_time: recipe.cook_time,
+          prep_time: recipe.prep_time,
+          ingredients: recipe.ingredients,
+          ratings: recipe.ratings,
+          cuisine: recipe.cuisine,
+          category: recipe.category,
+          author: recipe.author,
+          image_url: recipe.image_url,
+          match_score: recipe.respond_to?(:match_score) ? recipe.match_score : 0,
+          matched_terms: matched
+        }
+      end
+    end
+  end
+end

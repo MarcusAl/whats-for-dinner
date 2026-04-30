@@ -1,10 +1,16 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  namespace :api do
+    namespace :v1 do
+      resources :recipes, only: [ :index ]
+    end
+  end
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Defines the root path route ("/")
   root "pages#index"
+
+  # SPA catch-all: forwards non-API paths to the React app so browser
+  # refreshes on client-side routes don't return 404.
+  # Must be the last route so it doesn't shadow API or health endpoints.
+  get "*path", to: "pages#index", constraints: ->(req) { !req.path.start_with?("/api") }
 end
