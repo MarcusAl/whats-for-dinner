@@ -24,7 +24,7 @@ recipes.each_slice(batch_size) do |batch|
       title: r["title"].to_s.strip,
       cook_time: r["cook_time"].present? ? r["cook_time"].to_i : nil,
       prep_time: r["prep_time"].present? ? r["prep_time"].to_i : nil,
-      ingredients: r["ingredients"] || [],
+      ingredients: (r["ingredients"] || []).join(", "),
       ratings: r["ratings"].present? ? rating_value : nil,
       cuisine: r["cuisine"].to_s,
       category: r["category"].to_s,

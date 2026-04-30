@@ -3,7 +3,7 @@ FactoryBot.define do
     title { "Test Recipe" }
     cook_time { 30 }
     prep_time { 15 }
-    ingredients { ["chicken breast", "garlic", "olive oil", "salt", "pepper"] }
+    ingredients { "chicken breast, garlic, olive oil, salt, pepper" }
     ratings { 4 }
     cuisine { "" }
     category { "Chicken" }

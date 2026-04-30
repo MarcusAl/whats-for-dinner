@@ -22,13 +22,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_30_150400) do
     t.datetime "created_at", null: false
     t.string "cuisine"
     t.text "image_url"
-    t.text "ingredients", default: [], array: true
+    t.text "ingredients", default: ""
     t.integer "prep_time"
     t.integer "ratings"
     t.string "title", null: false
     t.datetime "updated_at", null: false
-    t.index "immutable_array_to_string(ingredients, ' '::text) gin_trgm_ops", name: "index_recipes_on_ingredients_trigram", using: :gin
     t.index ["cook_time"], name: "index_recipes_on_cook_time"
+    t.index ["ingredients"], name: "index_recipes_on_ingredients", opclass: :gin_trgm_ops, using: :gin
     t.index ["prep_time"], name: "index_recipes_on_prep_time"
     t.index ["ratings"], name: "index_recipes_on_ratings"
   end

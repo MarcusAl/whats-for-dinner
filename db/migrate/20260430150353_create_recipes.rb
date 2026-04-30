@@ -4,7 +4,7 @@ class CreateRecipes < ActiveRecord::Migration[8.1]
       t.string :title, null: false
       t.integer :cook_time
       t.integer :prep_time
-      t.text :ingredients, array: true, default: []
+      t.text :ingredients, default: ""
       t.integer :ratings
       t.string :cuisine
       t.string :category
