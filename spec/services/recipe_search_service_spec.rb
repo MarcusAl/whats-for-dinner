@@ -85,17 +85,17 @@ RSpec.describe RecipeSearchService do
 
     context "sorting" do
       it "sorts by ratings descending with NULLS LAST" do
-        create(:recipe, title: "Good", ratings: 4)
-        create(:recipe, title: "Best", ratings: 5)
-        create(:recipe, title: "No Rating", ratings: nil)
-        expect(recipe_titles(search(sort: "ratings", order: "desc"))).to eq([ "Best", "Good", "No Rating" ])
+        create(:recipe, title: "Good", ingredients: "salt", ratings: 4)
+        create(:recipe, title: "Best", ingredients: "salt", ratings: 5)
+        create(:recipe, title: "No Rating", ingredients: "salt", ratings: nil)
+        expect(recipe_titles(search(q: "salt", sort: "ratings", order: "desc"))).to eq([ "Best", "Good", "No Rating" ])
       end
 
       it "sorts by cook_time ascending with NULLS LAST" do
-        create(:recipe, title: "Slow", cook_time: 60)
-        create(:recipe, title: "Fast", cook_time: 10)
-        create(:recipe, title: "Unknown", cook_time: nil)
-        expect(recipe_titles(search(sort: "cook_time", order: "asc"))).to eq([ "Fast", "Slow", "Unknown" ])
+        create(:recipe, title: "Slow", ingredients: "salt", cook_time: 60)
+        create(:recipe, title: "Fast", ingredients: "salt", cook_time: 10)
+        create(:recipe, title: "Unknown", ingredients: "salt", cook_time: nil)
+        expect(recipe_titles(search(q: "salt", sort: "cook_time", order: "asc"))).to eq([ "Fast", "Slow", "Unknown" ])
       end
     end
   end

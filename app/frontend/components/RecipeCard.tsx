@@ -34,14 +34,15 @@ export function RecipeCard({ recipe, searchTerms }: RecipeCardProps) {
 
   return (
     <article className="recipe-card">
-      {recipe.image_url && (
-        <img
-          src={recipe.image_url}
-          alt={recipe.title}
-          loading="lazy"
-          className="recipe-card__image"
-        />
-      )}
+      <img
+        src={recipe.image_url || ""}
+        alt={recipe.title}
+        loading="lazy"
+        className="recipe-card__image"
+        onError={(e) => {
+          e.currentTarget.style.display = "none"
+        }}
+      />
 
       <div className="recipe-card__body">
         <h3 className="recipe-card__title">{recipe.title}</h3>
@@ -73,7 +74,7 @@ export function RecipeCard({ recipe, searchTerms }: RecipeCardProps) {
               <p className="recipe-card__need">
                 <strong>Need to buy:</strong>{" "}
                 {need.map((item, i) => (
-                  <span key={item}>
+                  <span key={`${item}-${i}`}>
                     <a
                       href={`${GOOGLE_SHOPPING_URL}${encodeURIComponent(item)}`}
                       target="_blank"

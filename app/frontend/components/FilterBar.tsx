@@ -4,7 +4,7 @@ interface FilterBarProps {
   minMatch: string
   sort: string
   order: string
-  onFilterChange: (key: string, value: string) => void
+  onFilterChange: (changes: Record<string, string>) => void
 }
 
 const TIME_OPTIONS = [
@@ -18,14 +18,31 @@ const TIME_OPTIONS = [
 
 const MIN_MATCH_OPTIONS = [1, 2, 3, 4, 5] as const
 
+const SORT_OPTIONS = [
+  { label: "Highest rated", value: "ratings-desc" },
+  { label: "Lowest rated", value: "ratings-asc" },
+  { label: "Quickest to cook", value: "cook_time-asc" },
+  { label: "Longest to cook", value: "cook_time-desc" },
+  { label: "Least prep", value: "prep_time-asc" },
+  { label: "Most prep", value: "prep_time-desc" },
+] as const
+
 export function FilterBar({ maxCookTime, maxPrepTime, minMatch, sort, order, onFilterChange }: FilterBarProps) {
+  const sortValue = `${sort}-${order}`
+
+  const handleSortChange = (combined: string) => {
+    const [newSort, newOrder] = combined.split("-")
+    onFilterChange({ sort: newSort, order: newOrder })
+  }
+
   return (
     <div className="filter-bar">
-      <div>
+      <div className="filter-bar__group">
         <div className="filter-bar__label">Max Cook Time</div>
+        <div className="filter-bar__hint">Only show recipes under this time</div>
         <select
           value={maxCookTime}
-          onChange={(e) => onFilterChange("max_cook_time", e.target.value)}
+          onChange={(e) => onFilterChange({ max_cook_time: e.target.value })}
           aria-label="Maximum cook time"
           className="filter-bar__select"
         >
@@ -35,11 +52,12 @@ export function FilterBar({ maxCookTime, maxPrepTime, minMatch, sort, order, onF
         </select>
       </div>
 
-      <div>
+      <div className="filter-bar__group">
         <div className="filter-bar__label">Max Prep Time</div>
+        <div className="filter-bar__hint">Only show recipes under this time</div>
         <select
           value={maxPrepTime}
-          onChange={(e) => onFilterChange("max_prep_time", e.target.value)}
+          onChange={(e) => onFilterChange({ max_prep_time: e.target.value })}
           aria-label="Maximum prep time"
           className="filter-bar__select"
         >
@@ -49,11 +67,12 @@ export function FilterBar({ maxCookTime, maxPrepTime, minMatch, sort, order, onF
         </select>
       </div>
 
-      <div>
+      <div className="filter-bar__group">
         <div className="filter-bar__label">Min Matches</div>
+        <div className="filter-bar__hint">At least this many of your ingredients</div>
         <select
           value={minMatch}
-          onChange={(e) => onFilterChange("min_match", e.target.value)}
+          onChange={(e) => onFilterChange({ min_match: e.target.value })}
           aria-label="Minimum ingredient matches"
           className="filter-bar__select"
         >
@@ -64,31 +83,18 @@ export function FilterBar({ maxCookTime, maxPrepTime, minMatch, sort, order, onF
         </select>
       </div>
 
-      <div>
-        <div className="filter-bar__label">Sort By</div>
+      <div className="filter-bar__group">
+        <div className="filter-bar__label">Sort</div>
+        <div className="filter-bar__hint">Change the order of results</div>
         <select
-          value={sort}
-          onChange={(e) => onFilterChange("sort", e.target.value)}
-          aria-label="Sort results by"
+          value={sortValue}
+          onChange={(e) => handleSortChange(e.target.value)}
+          aria-label="Sort results"
           className="filter-bar__select"
         >
-          <option value="relevance">Relevance</option>
-          <option value="ratings">Rating</option>
-          <option value="cook_time">Cook Time</option>
-          <option value="prep_time">Prep Time</option>
-        </select>
-      </div>
-
-      <div>
-        <div className="filter-bar__label">Order</div>
-        <select
-          value={order}
-          onChange={(e) => onFilterChange("order", e.target.value)}
-          aria-label="Sort order"
-          className="filter-bar__select"
-        >
-          <option value="desc">High to Low</option>
-          <option value="asc">Low to High</option>
+          {SORT_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
         </select>
       </div>
     </div>

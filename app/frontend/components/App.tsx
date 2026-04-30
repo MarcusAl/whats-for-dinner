@@ -14,7 +14,7 @@ const DEFAULT_FILTERS = {
   max_cook_time: "",
   max_prep_time: "",
   min_match: "",
-  sort: "relevance",
+  sort: "ratings",
   order: "desc",
 } as const
 
@@ -55,13 +55,14 @@ export function App() {
     setCurrentQuery("")
     setSearchTerms([])
     setHasSearched(false)
+    setFilters({ ...DEFAULT_FILTERS })
     clear()
   }, [clear])
 
   const handleFilterChange = useCallback(
-    (key: string, value: string) => {
+    (changes: Partial<Filters>) => {
       setFilters((prev) => {
-        const next = { ...prev, [key]: value }
+        const next = { ...prev, ...changes }
         if (currentQuery || hasSearched) {
           search(buildParams(currentQuery, next))
         }

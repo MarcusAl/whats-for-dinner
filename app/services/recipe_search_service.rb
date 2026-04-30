@@ -72,11 +72,15 @@ class RecipeSearchService
     direction = @order.in?(VALID_ORDERS) ? @order.upcase : "DESC"
     sort_column = @sort.in?(VALID_SORT_COLUMNS) ? @sort : "relevance"
 
-    case sort_column
-    when "relevance"
-      terms.any? ? scope.order(Arel.sql("match_score DESC")) : scope.order(created_at: :desc)
+    if terms.any?
+      case sort_column
+      when "relevance"
+        scope.order(Arel.sql("match_score DESC, id ASC"))
+      else
+        scope.order(Arel.sql("match_score DESC, #{sort_column} #{direction} NULLS LAST, id ASC"))
+      end
     else
-      scope.order(Arel.sql("#{sort_column} #{direction} NULLS LAST"))
+      scope.order(created_at: :desc)
     end
   end
 end

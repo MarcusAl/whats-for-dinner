@@ -15,6 +15,11 @@ recipes.each_slice(batch_size) do |batch|
   records = batch.map do |r|
     image_url = r["image"].to_s
     image_url = CGI.unescapeHTML(image_url)
+    # Unwrap Meredith CDN proxy to get the direct image URL
+    if image_url.include?("imagesvc.meredithcorp.io") && image_url.include?("url=")
+      inner = URI.decode_www_form_component(image_url.split("url=").last)
+      image_url = inner if inner.start_with?("https://")
+    end
     image_url = nil unless image_url.start_with?("https://")
 
     rating_value = r["ratings"].to_f.round

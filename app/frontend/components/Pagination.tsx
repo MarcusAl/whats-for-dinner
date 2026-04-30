@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 interface PaginationProps {
   page: number
   pages: number
@@ -6,7 +8,17 @@ interface PaginationProps {
 }
 
 export function Pagination({ page, pages, count, onPageChange }: PaginationProps) {
+  const [jumpValue, setJumpValue] = useState("")
+
   if (pages <= 1) return null
+
+  const handleJump = () => {
+    const target = Number(jumpValue)
+    if (target >= 1 && target <= pages) {
+      onPageChange(target)
+      setJumpValue("")
+    }
+  }
 
   return (
     <nav aria-label="Pagination" className="pagination">
@@ -30,6 +42,26 @@ export function Pagination({ page, pages, count, onPageChange }: PaginationProps
       >
         Next
       </button>
+      <div className="pagination__jump">
+        <input
+          type="number"
+          min={1}
+          max={pages}
+          value={jumpValue}
+          onChange={(e) => setJumpValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleJump()}
+          placeholder="#"
+          aria-label="Jump to page"
+          className="pagination__jump-input"
+        />
+        <button
+          onClick={handleJump}
+          className="pagination__jump-btn"
+          aria-label="Go to page"
+        >
+          Go
+        </button>
+      </div>
     </nav>
   )
 }
