@@ -1,13 +1,17 @@
+# frozen_string_literal: true
+
 module Api
   module V1
     class RecipesController < ApplicationController
+      ITEMS_PER_PAGE = 20
+
       def index
         service = RecipeSearchService.new(search_params)
         result = service.call
 
         pagy, recipes = pagy_array(
           result[:recipes].to_a,
-          items: 20,
+          items: ITEMS_PER_PAGE,
           page: params[:page] || 1
         )
 

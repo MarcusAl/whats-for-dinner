@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class RecipeSearchService
   MAX_TERMS = 10
   MAX_TERM_LENGTH = 50
