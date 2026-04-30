@@ -1,6 +1,11 @@
 require "json"
 require "cgi"
 
+if Recipe.any?
+  puts "Recipes already seeded (#{Recipe.count} records). Skipping."
+  return
+end
+
 puts "Seeding recipes..."
 
 file_path = Rails.root.join("db", "data", "recipes-en.json")
