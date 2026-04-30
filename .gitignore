@@ -39,3 +39,8 @@ node_modules
 # https://vitejs.dev/guide/env-and-mode.html#env-files
 *.local
 
+docs/
+
+# Large seed data file (~80MB+) — not suitable for version control.
+# Generate it locally by copying from the source dataset.
+/db/data/recipes-en.json
