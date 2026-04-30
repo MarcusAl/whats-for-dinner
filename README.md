@@ -1,24 +1,29 @@
-# README
+# What's for Dinner?
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Search recipes by the ingredients you already have. Results prioritise dishes needing the fewest extra ingredients, so you spend less time shopping and more time cooking.
 
-Things you may want to cover:
+## User Stories
 
-* Ruby version
+**Date night:** Sam has chicken, garlic, and lemon in the fridge. They search those ingredients, find a highly-rated lemon chicken recipe, and tap the shopping link to pick up the one missing item on the way home.
 
-* System dependencies
+**Family meal prep:** Alex checks the pantry, types in rice, beans, and peppers. The app surfaces simple family-sized recipes first, filtering by cook time under 30 minutes to fit around the kids' bedtime.
 
-* Configuration
+## Getting Started
 
-* Database creation
+```bash
+bin/setup            # install deps, create db, seed recipes
+bin/dev              # start Rails + Vite dev servers
+```
 
-* Database initialization
+Open `http://localhost:3100` and start searching.
 
-* How to run the test suite
+## Tests
 
-* Services (job queues, cache servers, search engines, etc.)
+```bash
+bundle exec rspec    # backend
+yarn vitest run      # frontend
+```
 
-* Deployment instructions
+## Future
 
-* ...
+Recipe shopping links currently point to external retailers. A natural next step is affiliate links, turning each "buy missing ingredients" click into revenue.

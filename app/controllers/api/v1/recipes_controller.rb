@@ -16,7 +16,7 @@ module Api
         )
 
         render json: {
-          data: recipes.map { |r| serialize_recipe(r, result[:terms]) },
+          data: recipes.map { |r| serialize_recipe(r, result[:ingredients]) },
           meta: {
             page: pagy.page,
             pages: pagy.pages,
@@ -33,9 +33,9 @@ module Api
               .symbolize_keys
       end
 
-      def serialize_recipe(recipe, terms)
+      def serialize_recipe(recipe, searched_ingredients)
         ingredient_text = recipe.ingredients.to_s.downcase
-        matched = terms.select { |term| ingredient_text.include?(term.downcase) }
+        matched = searched_ingredients.select { |ing| ingredient_text.include?(ing.downcase) }
 
         {
           id: recipe.id,

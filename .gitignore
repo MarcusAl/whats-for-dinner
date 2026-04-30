@@ -41,7 +41,4 @@ node_modules
 
 docs/
 
-# Large seed data file (~80MB+) — not suitable for version control.
-# Generate it locally by copying from the source dataset.
-/db/data/recipes-en.json
 db/structure.sql

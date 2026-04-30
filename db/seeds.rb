@@ -40,6 +40,8 @@ recipes.each_slice(batch_size) do |batch|
     }
   end
 
+  # insert_all skips model validations and callbacks for bulk performance.
+  # The source JSON is a trusted, pre-vetted dataset so validation is unnecessary here.
   Recipe.insert_all(records)
   inserted += records.size
   puts "  Inserted #{inserted}/#{total} recipes..."

@@ -2,7 +2,7 @@
 
 # Builds the SQL query for recipe search with scoring and sorting.
 #
-# Sort priority (when search terms are present):
+# Sort priority (when search ingredients are present):
 #   1. Fewest missing ingredients first (missing_count ASC)
 #      — recipes where you need to buy the least extra items rank highest
 #   2. User-selected sort (e.g. ratings, cook_time) as secondary tiebreaker
@@ -12,8 +12,8 @@ class RecipeSearchQuery
   VALID_SORT_COLUMNS = %w[relevance ratings cook_time prep_time].freeze
   VALID_ORDERS = %w[asc desc].freeze
 
-  def initialize(terms:, max_cook_time: nil, max_prep_time: nil, min_match: nil, sort: nil, order: nil)
-    @terms = terms
+  def initialize(ingredients:, max_cook_time: nil, max_prep_time: nil, min_match: nil, sort: nil, order: nil)
+    @ingredients = ingredients
     @max_cook_time = max_cook_time
     @max_prep_time = max_prep_time
     @min_match = min_match
@@ -24,7 +24,7 @@ class RecipeSearchQuery
   def call
     scope = Recipe.all
 
-    if @terms.any?
+    if @ingredients.any?
       scope = apply_search(scope)
       scope = apply_min_match(scope) if @min_match.present?
     else
@@ -48,8 +48,8 @@ class RecipeSearchQuery
   end
 
   def apply_min_match(scope)
-    count_parts = @terms.map do |term|
-      "CASE WHEN ingredients ILIKE #{like_pattern(term)} THEN 1 ELSE 0 END"
+    count_parts = @ingredients.map do |ingredient|
+      "CASE WHEN ingredients ILIKE #{like_pattern(ingredient)} THEN 1 ELSE 0 END"
     end
     scope.where("(#{count_parts.join(' + ')}) >= ?", @min_match.to_i)
   end
@@ -58,7 +58,7 @@ class RecipeSearchQuery
     direction = @order.in?(VALID_ORDERS) ? @order.upcase : "DESC"
     sort_column = @sort.in?(VALID_SORT_COLUMNS) ? @sort : "relevance"
 
-    if @terms.any?
+    if @ingredients.any?
       case sort_column
       when "relevance"
         scope.order(Arel.sql("missing_count ASC, ingredient_match_count DESC, match_score DESC, id ASC"))
@@ -71,20 +71,20 @@ class RecipeSearchQuery
   end
 
   def score_sql
-    parts = @terms.map.with_index do |term, index|
-      weight = @terms.length - index
-      "CASE WHEN ingredients ILIKE #{like_pattern(term)} THEN #{weight} ELSE 0 END"
+    parts = @ingredients.map.with_index do |ingredient, index|
+      weight = @ingredients.length - index
+      "CASE WHEN ingredients ILIKE #{like_pattern(ingredient)} THEN #{weight} ELSE 0 END"
     end
     parts.join(" + ")
   end
 
   def ingredient_count_sql
-    conditions = @terms.map { |term| "trim(ing) ILIKE #{like_pattern(term)}" }
+    conditions = @ingredients.map { |ingredient| "trim(ing) ILIKE #{like_pattern(ingredient)}" }
     "(SELECT COUNT(*) FROM unnest(string_to_array(ingredients, ',')) AS ing WHERE #{conditions.join(' OR ')})"
   end
 
   def missing_count_sql
-    conditions = @terms.map { |term| "trim(ing) ILIKE #{like_pattern(term)}" }
+    conditions = @ingredients.map { |ingredient| "trim(ing) ILIKE #{like_pattern(ingredient)}" }
     "(SELECT COUNT(*) FROM unnest(string_to_array(ingredients, ',')) AS ing WHERE NOT (#{conditions.join(' OR ')}))"
   end
 

@@ -5,7 +5,7 @@ interface HeroSectionProps {
   onClear: () => void
 }
 
-const DESCRIPTION = "Enter the ingredients you have, separated by commas. Items listed first are given higher priority in results."
+const DESCRIPTION = "Enter the ingredients you have, separated by commas. Recipes needing the fewest extra ingredients are shown first."
 
 export function HeroSection({ onSearch, onClear }: HeroSectionProps) {
   return (

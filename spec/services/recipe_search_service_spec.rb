@@ -19,26 +19,26 @@ RSpec.describe RecipeSearchService do
 
       it "strips HTML tags from query terms" do
         result = search(q: "<b>chicken</b>, <script>garlic</script>")
-        expect(result[:terms]).to eq([ "chicken", "garlic" ])
+        expect(result[:ingredients]).to eq([ "chicken", "garlic" ])
       end
 
       it "limits to 10 terms maximum" do
         create(:recipe, ingredients: "a")
         terms = (1..15).map { |i| "term#{i}" }.join(", ")
         result = search(q: terms)
-        expect(result[:terms].length).to be <= 10
+        expect(result[:ingredients].length).to be <= 10
       end
 
       it "truncates terms longer than 50 characters" do
         create(:recipe, ingredients: "chicken")
         result = search(q: "a" * 100)
-        expect(result[:terms].first.length).to be <= 50
+        expect(result[:ingredients].first.length).to be <= 50
       end
 
       it "strips blank terms" do
         create(:recipe, ingredients: "chicken")
         result = search(q: "chicken, , ,  ")
-        expect(result[:terms]).to eq([ "chicken" ])
+        expect(result[:ingredients]).to eq([ "chicken" ])
       end
     end
 
@@ -111,12 +111,11 @@ RSpec.describe RecipeSearchService do
         expect(recipe_titles(search(q: "salt", sort: "cook_time", order: "asc"))).to eq([ "Fast", "Slow", "Unknown" ])
       end
 
-      it "produces deterministic results for tied records" do
-        create(:recipe, title: "A Recipe", ingredients: "salt", ratings: 5)
+      it "breaks ties deterministically by id" do
         create(:recipe, title: "B Recipe", ingredients: "salt", ratings: 5)
-        result1 = recipe_titles(search(q: "salt", sort: "ratings", order: "desc"))
-        result2 = recipe_titles(search(q: "salt", sort: "ratings", order: "desc"))
-        expect(result1).to eq(result2)
+        create(:recipe, title: "A Recipe", ingredients: "salt", ratings: 5)
+        titles = recipe_titles(search(q: "salt", sort: "ratings", order: "desc"))
+        expect(titles).to eq(["B Recipe", "A Recipe"])
       end
     end
   end
