@@ -34,7 +34,7 @@ gem "image_processing", "~> 1.2"
 # gem "rack-cors"
 
 # Pagination
-gem "pagy", "~> 9.3"
+gem "pagy", "~> 43.6"
 
 # Rate limiting
 gem "rack-attack"
